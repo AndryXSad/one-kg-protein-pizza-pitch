@@ -44,9 +44,18 @@ def main():
     text = PITCH.strip()
     if not 1 <= len(text) <= 600:
         raise SystemExit(f"pitch must be 1-600 characters, got {len(text)}")
+    if not text.strip():
+        raise SystemExit("pitch must not be only white space")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("pitch must be one plain-text paragraph, no line breaks")
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+    # Read it back exactly as the sealed gate will: UTF-8, 1-600 chars.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise SystemExit("round-trip check failed: entry.txt differs from pitch")
     print(f"Wrote {len(text)} characters to {path}")
 
 
